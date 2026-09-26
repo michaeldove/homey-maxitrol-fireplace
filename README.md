@@ -26,6 +26,13 @@ model labels rather than the brand shown on the fireplace.
 | Radio | 433.92 MHz |
 | Homey | Homey Self-Hosted Server 13.0.0+ with Homey Bridge (verified), or Homey Pro 13.0.0+ with 433 MHz radio hardware |
 
+Community compatibility evidence: GitHub user
+[@tjoepatjoep](https://github.com/tjoepatjoep) reports that the app works with
+a `G6R-H4TV21-Z22` handset in
+[issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1).
+The receiver model was not provided, and this configuration has not been
+independently capture-tested by the project.
+
 Other G6R H4T variants may share the protocol but are not yet claimed as
 verified. B6R/Symax/myfire systems, Wi-Fi controllers, 315 MHz and 868 MHz
 handsets, and unrelated 433 MHz remotes are not supported.

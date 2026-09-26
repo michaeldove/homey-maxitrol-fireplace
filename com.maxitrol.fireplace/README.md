@@ -26,6 +26,12 @@ only by the fireplace brand.
 | Receiver | `G6R-R4AU` |
 | Homey | Homey Self-Hosted Server 13.0.0+ with Homey Bridge (verified), or Homey Pro 13.0.0+ with 433 MHz radio hardware |
 
+### Community verified
+
+| Handset | Receiver | Evidence |
+|---|---|---|
+| `G6R-H4TV21-Z22` | Not provided | Reported working by GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1); not independently capture-tested by this project |
+
 ### Protocol-family candidates
 
 [RFXCOM groups](https://www.rfxcom.com/WebRoot/StoreNL2/Shops/78165469/MediaGallery/Downloads/RFXtrx_User_Guide.pdf)

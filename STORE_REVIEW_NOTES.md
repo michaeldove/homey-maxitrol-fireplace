@@ -52,6 +52,12 @@ Maxitrol supplies G6R/GV60 components to multiple fireplace manufacturers, so
 compatibility is determined by the handset and receiver model labels rather
 than the consumer fireplace brand.
 
+GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) reports successful
+operation with a `G6R-H4TV21-Z22` handset in
+[issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1).
+The receiver model was not provided. This is community compatibility evidence,
+not an independently captured and verified configuration.
+
 Other G6R H4T variants may share this protocol, but they are not yet claimed as
 verified. B6R/Symax/myfire systems, Wi-Fi controllers, 315 MHz and 868 MHz
 systems, and unrelated 433 MHz remotes are not supported.

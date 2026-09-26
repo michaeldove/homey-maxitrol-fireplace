@@ -42,6 +42,7 @@ receiver model labels rather than the fireplace badge.
 | Tier | Models or systems | Status |
 |---|---|---|
 | Verified | `G6R-H4T5-Z19` with `G6R-R4AU` | Captured and tested with Homey and RTL-SDR |
+| Community verified | `G6R-H4TV21-Z22` (receiver not provided) | Reported working by GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1); not independently captured by this project |
 | Strong candidates | `G6R-H4T5-*`, `G6R-H4TB`, `G6R-H4T`, `G6R-H4T21-Z22` | Grouped in the same RF family by existing integrations; not tested here |
 | Related variants | `G6R-H4T1`, `G6R-H4TD`, `G6R-H4T16`, `G6R-H3T1`, `G6R-H4S` | May use another G6R protocol subtype; unsupported until captured |
 | Excluded | B6R/Symax/myfire bidirectional systems; 315 MHz or 868 MHz handsets | Different generation, directionality, or carrier frequency |
