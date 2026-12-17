@@ -1,0 +1,24 @@
+{
+  "source": "GitHub issue #4 Flipper Zero RAW captures",
+  "archive": "maxitrol-light-off.sub.zip",
+  "archiveSha256": "592c41247752f61fcef7db10a2d230d01436763e1c647e2ce5bfda36230e2dd9",
+  "handsetModel": "G6R-H4TV21-Z22",
+  "carrier": 433920000,
+  "syntheticAddress": 173477,
+  "examplePayloadBits": "1010100101101001011000",
+  "commandBits": "1000",
+  "lightOn": {
+    "candidateFrames": 142,
+    "cleanFrames": 141,
+    "eofMedianUs": 603,
+    "intervalMedianUs": 31754,
+    "cadenceMedianUs": 52704
+  },
+  "lightOff": {
+    "candidateFrames": 155,
+    "cleanFrames": 154,
+    "eofMedianUs": 293,
+    "intervalMedianUs": 31995,
+    "cadenceMedianUs": 52601
+  }
+}

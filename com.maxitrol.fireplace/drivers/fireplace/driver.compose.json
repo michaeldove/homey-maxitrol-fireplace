@@ -18,6 +18,16 @@
       "title": {
         "en": "Flame down"
       }
+    },
+    "button.light_on": {
+      "title": {
+        "en": "Light on"
+      }
+    },
+    "button.light_off": {
+      "title": {
+        "en": "Light off"
+      }
     }
   },
   "images": {

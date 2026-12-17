@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.maxitrol.fireplace",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "compatibility": ">=13.0.0",
   "sdk": 3,
   "runtime": "python",
@@ -80,6 +80,44 @@
             "filter": "driver_id=fireplace"
           }
         ]
+      },
+      {
+        "id": "light_on",
+        "hint": {
+          "en": "Requires a compatible light and Enable fireplace light controls in Advanced settings."
+        },
+        "title": {
+          "en": "Turn the fireplace light on"
+        },
+        "titleFormatted": {
+          "en": "Turn the fireplace light on"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=fireplace"
+          }
+        ]
+      },
+      {
+        "id": "light_off",
+        "hint": {
+          "en": "Requires a compatible light and Enable fireplace light controls in Advanced settings."
+        },
+        "title": {
+          "en": "Turn the fireplace light off"
+        },
+        "titleFormatted": {
+          "en": "Turn the fireplace light off"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=fireplace"
+          }
+        ]
       }
     ]
   },
@@ -104,6 +142,16 @@
           "title": {
             "en": "Flame down"
           }
+        },
+        "button.light_on": {
+          "title": {
+            "en": "Light on"
+          }
+        },
+        "button.light_off": {
+          "title": {
+            "en": "Light off"
+          }
         }
       },
       "images": {
@@ -122,7 +170,20 @@
           "id": "learn_remote"
         }
       ],
-      "id": "fireplace"
+      "id": "fireplace",
+      "settings": [
+        {
+          "id": "enable_light_controls",
+          "type": "checkbox",
+          "label": {
+            "en": "Enable fireplace light controls"
+          },
+          "hint": {
+            "en": "Enable this if your remote can switch the fireplace light on and off separately from the burner."
+          },
+          "value": false
+        }
+      ]
     }
   ],
   "signals": {
@@ -147,6 +208,50 @@
         "sensitivity": 0.4,
         "minimalLength": 22,
         "maximalLength": 22
+      },
+      "maxitrol_g6r_h4t_433_light_off": {
+        "carrier": 433920000,
+        "words": [
+          [
+            308,
+            624
+          ],
+          [
+            609,
+            323
+          ]
+        ],
+        "eof": [
+          308
+        ],
+        "interval": 31995,
+        "repetitions": 10,
+        "sensitivity": 0.4,
+        "minimalLength": 22,
+        "maximalLength": 22,
+        "txOnly": true
+      },
+      "maxitrol_g6r_h4t_433_light_on": {
+        "carrier": 433920000,
+        "words": [
+          [
+            308,
+            624
+          ],
+          [
+            609,
+            323
+          ]
+        ],
+        "eof": [
+          609
+        ],
+        "interval": 31754,
+        "repetitions": 10,
+        "sensitivity": 0.4,
+        "minimalLength": 22,
+        "maximalLength": 22,
+        "txOnly": true
       }
     }
   }

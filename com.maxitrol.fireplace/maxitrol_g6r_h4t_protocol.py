@@ -17,6 +17,7 @@ class Command(str, Enum):
     OFF = "off"
     FLAME_UP = "flame_up"
     FLAME_DOWN = "flame_down"
+    LIGHT = "light"
 
 
 COMMAND_MASKS: dict[Command, tuple[int, int, int, int]] = {
@@ -24,6 +25,7 @@ COMMAND_MASKS: dict[Command, tuple[int, int, int, int]] = {
     Command.OFF: (1, 0, 1, 1),
     Command.FLAME_UP: (1, 1, 0, 1),
     Command.FLAME_DOWN: (1, 1, 1, 0),
+    Command.LIGHT: (1, 0, 0, 0),
 }
 COMMANDS_BY_MASK = {mask: command for command, mask in COMMAND_MASKS.items()}
 

@@ -12,21 +12,22 @@ from maxitrol_g6r_h4t_protocol import (
     repetitions_for_duration,
 )
 
-HANDSET_ADDRESS = 0x15C03
+# Synthetic addresses; only the command masks come from captures.
+HANDSET_ADDRESS = 0x12345
 
 
 class FrameTests(unittest.TestCase):
     def test_address_is_18_bits(self) -> None:
         bits = address_bits(HANDSET_ADDRESS)
         self.assertEqual(len(bits), ADDRESS_BITS)
-        self.assertEqual("".join(map(str, bits)), "010101110000000011")
+        self.assertEqual("".join(map(str, bits)), "010010001101000101")
 
-    def test_captured_frames(self) -> None:
+    def test_base_command_examples(self) -> None:
         expected = {
-            Command.ON: "0101011100000000111001",
-            Command.OFF: "0101011100000000111011",
-            Command.FLAME_UP: "0101011100000000111101",
-            Command.FLAME_DOWN: "0101011100000000111110",
+            Command.ON: "0100100011010001011001",
+            Command.OFF: "0100100011010001011011",
+            Command.FLAME_UP: "0100100011010001011101",
+            Command.FLAME_DOWN: "0100100011010001011110",
         }
 
         for command, binary in expected.items():
@@ -47,17 +48,17 @@ class FrameTests(unittest.TestCase):
                     address_bits(invalid_address)
 
     def test_address_rejects_non_integer(self) -> None:
-        for invalid_address in (True, "0x15C03", 1.5):
+        for invalid_address in (True, "0x12345", 1.5):
             with self.subTest(address=invalid_address):
                 with self.assertRaises(TypeError):
                     address_bits(invalid_address)  # type: ignore[arg-type]
 
-    def test_parse_captured_frames(self) -> None:
+    def test_parse_base_command_examples(self) -> None:
         expected = {
-            Command.ON: "0101011100000000111001",
-            Command.OFF: "0101011100000000111011",
-            Command.FLAME_UP: "0101011100000000111101",
-            Command.FLAME_DOWN: "0101011100000000111110",
+            Command.ON: "0100100011010001011001",
+            Command.OFF: "0100100011010001011011",
+            Command.FLAME_UP: "0100100011010001011101",
+            Command.FLAME_DOWN: "0100100011010001011110",
         }
 
         for command, binary in expected.items():
@@ -76,6 +77,12 @@ class FrameTests(unittest.TestCase):
                     parse_frame(build_frame(address, command)),
                     (address, command),
                 )
+
+    def test_light_command_example(self) -> None:
+        self.assertEqual(
+            frame_as_binary(0x2A5A5, Command.LIGHT),
+            "1010100101101001011000",
+        )
 
     def test_parse_rejects_invalid_frames(self) -> None:
         with self.assertRaises(ValueError):

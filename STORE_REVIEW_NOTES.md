@@ -3,20 +3,22 @@
 ## Integration summary
 
 Maxitrol is an independent community integration for the G6R H4T 433.92 MHz
-fireplace handset protocol. It directly transmits the same four commands as the
-original handset:
+fireplace handset protocol. It directly transmits the following commands from
+compatible original handsets:
 
 - ON
 - OFF
 - Flame Up
 - Flame Down
+- Light On
+- Light Off
 
 The app requests only the `homey:wireless:433` permission. It does not use an
 external service, collect user data, or make network requests.
 
 ## Verified hardware
 
-The implementation has been physically tested with:
+Power and flame commands have been physically tested with:
 
 - Maxitrol `G6R-H4T5-Z19` handset
 - Maxitrol `G6R-R4AU` receiver
@@ -45,6 +47,12 @@ does not add a competing custom name field.
 5. Test ON, OFF, Flame Up, and Flame Down from the device controls.
 6. Test the Flame Up and Flame Down Flow action cards, including their optional
    duration argument.
+7. Confirm that light buttons are absent by default. On a compatible device,
+   select **Advanced settings → Enable fireplace light controls** without
+   re-pairing. Check both profiles with an SDR before a supervised receiver test.
+8. Test Light On and Light Off separately from the buttons and Flow cards.
+   Confirm the burner does not change. Disable the setting and confirm the
+   buttons disappear and existing light Flows cannot transmit.
 
 ## Compatibility boundaries
 
@@ -55,8 +63,13 @@ than the consumer fireplace brand.
 GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) reports successful
 operation with a `G6R-H4TV21-Z22` handset in
 [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1).
-The receiver model was not provided. This is community compatibility evidence,
-not an independently captured and verified configuration.
+The receiver model was not provided. Separate light-on and light-off Flipper
+Zero captures from another `G6R-H4TV21-Z22` handset were supplied by GitHub
+user [@ramr0m](https://github.com/ramr0m) in
+[issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4).
+Analysis found 141 and 154 clean repeated frames respectively. Both use the
+same 18-bit address and `1000` command mask, with different terminal pulses.
+These experimental profiles have not yet been physically verified with this app.
 
 Other G6R H4T variants may share this protocol, but they are not yet claimed as
 verified. B6R/Symax/myfire systems, Wi-Fi controllers, 315 MHz and 868 MHz

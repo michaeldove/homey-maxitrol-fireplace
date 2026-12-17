@@ -1,14 +1,16 @@
 # Maxitrol for Homey
 
 Python Homey App SDK v3 support for the Maxitrol G6R H4T 433.92 MHz
-fireplace handset protocol family. The implementation has been physically
+fireplace handset protocol family. Power and flame controls have been physically
 verified with a `G6R-H4T5-Z19` handset and `G6R-R4AU` receiver.
 
 The app learns the 18-bit handset address during pairing and provides:
 
 - Fireplace ON and OFF through Homey's standard `onoff` capability.
 - Flame-up and flame-down device buttons.
+- Optional fireplace-light on and off device buttons.
 - Flame-up and flame-down Flow actions with optional duration.
+- Fireplace-light on and off Flow actions.
 - Automatic handset-ID learning from a valid remote transmission.
 
 Maxitrol supplies the G6R/GV60 control system as an OEM component, so a
@@ -30,7 +32,7 @@ only by the fireplace brand.
 
 | Handset | Receiver | Evidence |
 |---|---|---|
-| `G6R-H4TV21-Z22` | Not provided | Reported working by GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1); not independently capture-tested by this project |
+| `G6R-H4TV21-Z22` | Not provided | Base operation reported working by GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1); independent light on/off captures supplied by [@ramr0m](https://github.com/ramr0m) in [issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4) |
 
 ### Protocol-family candidates
 
@@ -60,13 +62,15 @@ This is a native Python Homey app:
 
 ## RF signal definition
 
-The Homey signal is defined in:
+The Homey signals are defined in:
 
 ```text
 .homeycompose/signals/433/maxitrol_g6r_h4t_433.json
+.homeycompose/signals/433/maxitrol_g6r_h4t_433_light_on.json
+.homeycompose/signals/433/maxitrol_g6r_h4t_433_light_off.json
 ```
 
-It currently uses:
+The power and flame profile uses:
 
 ```text
 logical 0: 308 µs carrier-on, 624 µs carrier-off
@@ -77,11 +81,16 @@ start-to-start repeat cadence: approximately 43 ms
 default repetitions: 10
 ```
 
-The bit-to-pulse polarity was confirmed on the target Brighton Homey. With the
-two words reversed, Brighton repeatedly decoded the exact bitwise inverse of
+The light profiles use the same words and 22-bit payload. Captured light on
+and light off frames both end in command bits `1000`. The final pulse differs;
+it may be an EOF marker or a 23rd bit. Light on uses a 609 µs terminal pulse
+and a 31,754 µs interval, while light off uses a 308 µs terminal pulse and a
+31,995 µs interval. They are therefore separate transmit-only Homey signals.
+
+The bit-to-pulse polarity was confirmed on a Homey Pro. With the two words
+reversed, Homey repeatedly decoded the exact bitwise inverse of
 the captured Flame Down frame. A same-receiver RTL-SDR comparison then
-confirmed the timings and terminal pulse above: Homey and the original handset
-both decode as `{23}a8ff04` for Flame Down.
+confirmed matching Flame Down payloads and timing for Homey and the handset.
 
 ## Development setup
 
@@ -110,11 +119,8 @@ homey app run
 The project currently passes:
 
 ```shell
-homey app validate --level=debug
+homey app validate --level=publish
 ```
-
-Store-publish validation additionally requires Homey marketing PNGs for the app
-and driver. Those Store assets are not included yet.
 
 Run the protocol unit tests independently of Homey:
 
@@ -144,17 +150,27 @@ The pairing screen listens temporarily on 433 MHz:
 4. Homey validates repeated 22-bit frames and requires three matching handset
    IDs before storing the learned 18-bit ID with the new device.
 
-Only frames containing one of the four known G6R command masks are accepted.
+Only frames containing one of the five known G6R command masks are accepted.
 Repeated-frame agreement prevents a single noisy RF frame from becoming the
 stored handset ID.
 The receiver is enabled only during the 30-second learning window and is
 disabled immediately after success, timeout, or cancellation.
 
 The learned ID is included in the device's immutable `data` and is used to
-build every transmitted ON, OFF, flame-up, and flame-down frame.
+build every transmitted ON, OFF, flame-up, flame-down, and light frame.
 
 Learning a handset does not place the fireplace receiver into pairing mode or
 change its existing pairing.
+
+## Optional light controls
+
+Light control is experimental, based on handset recordings rather than a
+physical test of this app with a light-equipped receiver. It defaults to off
+for new and existing devices. For compatible fireplaces, turn on **Enable
+fireplace light controls** in the device's **Advanced settings**. This adds
+two buttons without re-pairing. Flow cards may be listed even when disabled;
+the device rejects light transmissions unless the option is enabled and both
+profiles are ready. Disabling the setting removes the buttons.
 
 ## First RF test
 
@@ -163,12 +179,11 @@ before testing against the fireplace:
 
 1. Run the app with `homey app run`.
 2. Pair the single `G6R 433 MHz Fireplace` device.
-3. Capture one Homey command and verify a 22-bit frame, approximately 21.14 ms
+3. Capture Flame Down and verify a 22-bit payload, approximately 21.14 ms
    frame duration, and approximately 43 ms start-to-start repeat cadence.
-4. Confirm the Homey `ON` payload decodes as
-   `0101011100000000111001`.
-5. If every bit decodes inverted, swap the two arrays under `words` in
-   `.homeycompose/signals/433/maxitrol_g6r_h4t_433.json`, then rerun the app.
+4. Confirm the learned address and `1110` command match the handset.
+5. For lights, compare both profiles with the handset using the same SDR.
+   Check the `1000` mask, terminal pulse, gap and approximately 53 ms cadence.
 
 Only after that comparison should ON/OFF and flame adjustment be tested against
 the actual receiver.

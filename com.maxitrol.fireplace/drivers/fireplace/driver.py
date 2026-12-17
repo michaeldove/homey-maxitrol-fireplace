@@ -36,6 +36,24 @@ class MaxitrolFireplaceDriver(HomeyDriver):
             await device.decrease_flame(duration_ms=duration)
 
         flame_down_card.register_run_listener(on_flame_down)
+
+        light_on_card = self.homey.flow.get_action_card("light_on")
+
+        async def on_light_on(
+            card_arguments: dict[str, Any], **trigger_kwargs: Any
+        ) -> None:
+            await card_arguments["device"].turn_light_on()
+
+        light_on_card.register_run_listener(on_light_on)
+
+        light_off_card = self.homey.flow.get_action_card("light_off")
+
+        async def on_light_off(
+            card_arguments: dict[str, Any], **trigger_kwargs: Any
+        ) -> None:
+            await card_arguments["device"].turn_light_off()
+
+        light_off_card.register_run_listener(on_light_off)
         self.log("Maxitrol G6R driver initialized")
 
     async def on_pair(self, session: PairSession) -> None:
@@ -50,25 +68,20 @@ class MaxitrolFireplaceDriver(HomeyDriver):
             if learned_address is None or learned_address.done():
                 return
 
-            payload_bits = "".join(str(bit) for bit in payload)
             try:
                 address, command = parse_frame(payload)
-            except ValueError as error:
-                self.log(
-                    f"Ignored RF payload {payload_bits} "
-                    f"(first={first}): {error}"
-                )
+            except ValueError:
+                self.log("Ignored invalid RF payload")
                 return
 
             candidate_counts[address] = candidate_counts.get(address, 0) + 1
             count = candidate_counts[address]
             self.log(
-                f"Detected G6R candidate 0x{address:05X} from "
-                f"{command.value} frame ({count}/{LEARN_MATCHING_FRAMES}, "
-                f"first={first}, payload={payload_bits})"
+                f"Detected G6R {command.value} frame "
+                f"({count}/{LEARN_MATCHING_FRAMES}, first={first})"
             )
             if count >= LEARN_MATCHING_FRAMES:
-                self.log(f"Learned G6R handset 0x{address:05X}")
+                self.log("Learned G6R handset")
                 learned_address.set_result(address)
 
         signal.on_payload(on_payload)

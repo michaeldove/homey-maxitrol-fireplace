@@ -10,11 +10,16 @@ Older handsets, manuals, and community integrations may use the former
 **Mertik Maxitrol** name. [Maxitrol consolidated the brand worldwide in
 2020](https://www.maxitrol.com/2020/12/maxitrol-one-name-worldwide/).
 
-The frame contents and command values below are based on 45 clean captured
-bursts. Field meanings marked **inferred** are strongly supported by the
+The base frame contents and command values below are based on 45 clean captured
+bursts. Light control is additionally based on 141 clean light-on frames and
+154 clean light-off frames captured from a `G6R-H4TV21-Z22`. Field meanings
+marked **inferred** are strongly supported by the
 captured button combinations and by existing G6R integrations, but have not
 been confirmed by a manufacturer protocol specification. Compatibility beyond
 the verified handset and receiver is therefore stated in tiers.
+
+The issue #4 source archive is `maxitrol-light-off.sub.zip`, SHA-256
+`592c41247752f61fcef7db10a2d230d01436763e1c647e2ce5bfda36230e2dd9`.
 
 ## Scope
 
@@ -26,7 +31,6 @@ the verified handset and receiver is therefore stated in tiers.
 | Protocol family | Maxitrol G6R H4T 433 MHz |
 | Region/frequency | 433.92 MHz |
 | Direction covered | Handset to receiver |
-| Address observed | `0x15C03` |
 
 The `Z19` suffix appears to identify an OEM or application configuration. No
 public definition for the suffix has been found, and the captured RF format
@@ -42,7 +46,7 @@ receiver model labels rather than the fireplace badge.
 | Tier | Models or systems | Status |
 |---|---|---|
 | Verified | `G6R-H4T5-Z19` with `G6R-R4AU` | Captured and tested with Homey and RTL-SDR |
-| Community verified | `G6R-H4TV21-Z22` (receiver not provided) | Reported working by GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1); not independently captured by this project |
+| Community verified | `G6R-H4TV21-Z22` (receiver not provided) | Base operation reported working by GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1); light on/off captures supplied by [@ramr0m](https://github.com/ramr0m) in [issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4) and analysed by this project |
 | Strong candidates | `G6R-H4T5-*`, `G6R-H4TB`, `G6R-H4T`, `G6R-H4T21-Z22` | Grouped in the same RF family by existing integrations; not tested here |
 | Related variants | `G6R-H4T1`, `G6R-H4TD`, `G6R-H4T16`, `G6R-H3T1`, `G6R-H4S` | May use another G6R protocol subtype; unsupported until captured |
 | Excluded | B6R/Symax/myfire bidirectional systems; 315 MHz or 868 MHz handsets | Different generation, directionality, or carrier frequency |
@@ -52,6 +56,8 @@ must also match this profile's 22-bit frame, 18-bit handset address, command
 nibble, pulse timings, and repeat cadence.
 
 ## RF and Timing
+
+### Base commands (power and flame)
 
 | Parameter | Observed value |
 |---|---|
@@ -75,7 +81,7 @@ Symbol A: short, long
 Symbol B: long, short
 ```
 
-Testing with a Brighton Homey Pro confirmed the logical-to-physical mapping:
+Testing with a Homey Pro confirmed the logical-to-physical mapping:
 
 ```text
 Logical 0: carrier on for about 308 µs, then off for about 624 µs
@@ -97,9 +103,28 @@ approximately 21.86 ms carrier-off gap is configured separately with
 `interval = 21860`. Together, the payload, terminal pulse, and interval
 produce the approximately 43,000 µs start-to-start cadence.
 
+### Auxiliary light timing profile
+
+The `G6R-H4TV21-Z22` light captures use the same carrier, symbols, frame width,
+18-bit address and `1000` command payload for both states.
+The terminal pulse consistently differs between the recordings:
+
+| Action | Clean frames | Terminal carrier-on pulse | Following idle interval | Start-to-start cadence |
+|---|---:|---:|---:|---:|
+| Light on | 141 of 142 candidates | 603 µs median (609 µs canonical) | 31,754 µs median | 52,704 µs median |
+| Light off | 154 of 155 candidates | 293 µs median (308 µs canonical) | 31,995 µs median | 52,601 µs median |
+
+Homey models the final pulse as a fixed `eof` per signal, so the app uses two
+transmit-only profiles. Another interpretation is a 23rd bit whose low
+period merges with the idle gap: 18 address bits and a five-bit command
+(`10001` for light on, `10000` for light off). The recordings alone cannot
+resolve this distinction. Both interpretations describe the same waveform.
+The counts are repeated frames, not independent tests. Homey light output
+and receiver acceptance have not been verified on hardware.
+
 ## Frame Format
 
-The transmitted frame contains 22 bits, sent left to right:
+Homey encodes a 22-bit payload, sent left to right, then a terminal pulse:
 
 ```text
 Bit index:  0                 17 18       21
@@ -121,32 +146,23 @@ AAAAAAAAAAAAAAAAAA CCCC
 | `C` | 4 bits | Active-low button state, inferred |
 
 No counter, rolling-code field, or checksum is visible in the captured frames.
-The handset address remains fixed and only the final four bits change between
-the captured commands.
-
-## Handset Address
-
-The address captured from this handset is:
-
-```text
-Binary:  010101110000000011
-Hex:     0x15C03
-Decimal: 89091
-```
-
-The 18-bit width agrees with the G6R H4T5/H4TB profile reported by existing
-integrations. Another handset will normally have a different address.
+The address stays fixed per handset. For lights, the four command bits alone
+do not distinguish the two actions.
 
 ## Command Field
 
-### Captured frames
+These examples use synthetic 18-bit addresses: `0x12345` for base commands
+and `0x2A5A5` for lights. Homey uses one learned address for all actions on
+a given device.
 
-| Action | Complete 22-bit frame | Command |
-|---|---|---|
-| Ignition / ON | `0101011100000000111001` | `1001` |
-| OFF | `0101011100000000111011` | `1011` |
-| Flame up | `0101011100000000111101` | `1101` |
-| Flame down | `0101011100000000111110` | `1110` |
+| Action | Example 22-bit payload | Command | Terminal pulse |
+|---|---|---|---|
+| Ignition / ON | `0100100011010001011001` | `1001` | Long |
+| OFF | `0100100011010001011011` | `1011` | Long |
+| Flame up | `0100100011010001011101` | `1101` | Long |
+| Flame down | `0100100011010001011110` | `1110` | Long |
+| Light on | `1010100101101001011000` | `1000` | Long |
+| Light off | `1010100101101001011000` | `1000` | Short |
 
 ### Active-low button interpretation
 
@@ -171,23 +187,24 @@ The ignition frame provides strong evidence for this interpretation. Normal
 G6R ignition is initiated by pressing OFF and the large-flame/UP button
 together; its `1001` command clears exactly the OFF and UP bits.
 
-`C3` remained `1` in all supplied captures. It may be reserved or may represent
-an auxiliary function not exercised during capture. Its purpose is unknown.
+The light mask `1000` clears `C2`, `C1`, and `C0`. The meaning of `C3`, which
+remains set in all captures, is unknown. Treat the light mask as a selector,
+not as evidence that three buttons were pressed.
 
 ## Repetition and Button Behaviour
 
-A held button produces repeated copies of its frame at an approximately 43 ms
-start-to-start cadence.
+Base commands repeat about every 43 ms. The light recordings repeat every
+52.6–52.7 ms; this difference may also reflect the handset model.
 
 Recommended emulation:
 
-- For a momentary command, start with 10 identical repetitions. This occupies
+- For a momentary base command, start with 10 identical repetitions. This occupies
   approximately 430 ms and agrees with an older working G6R Homey integration.
 - For flame adjustment, continue sending the flame-up or flame-down frame at
   the captured cadence while the virtual button remains held.
-- For ignition, repeat the ON frame as a held OFF+UP action until the receiver
-  acknowledges that its startup sequence has begun. The application should
-  impose a bounded maximum hold time.
+- For light control, use the `1000` command with the long terminal pulse for on
+  or the short terminal pulse for off, at the approximately 52.6 ms cadence.
+- The app sends a bounded burst for ignition. It receives no acknowledgement.
 - Stop transmission cleanly between commands; do not concatenate frames
   without the captured inter-frame idle period.
 
@@ -197,20 +214,9 @@ those controls.
 
 ## Pairing
 
-The receiver is already paired with address `0x15C03`, so replaying frames with
-that address should not require pairing.
-
-Manufacturer instructions for this G6R generation pair a handset by placing the
-receiver in learn mode and then holding the small-flame/DOWN button within the
-learning window. For this handset, the corresponding captured frame is:
-
-```text
-0101011100000000111110
-```
-
-Pairing with a custom transmitter has not yet been capture-verified. Preserve
-the existing learned address unless deliberately replacing the handset
-identity.
+Homey listens for the existing handset while the user holds Flame Down.
+It requires three matching addresses and does not put the receiver in learn
+mode. Light controls are opt-in and use the same address without re-pairing.
 
 ## Decoder Outline
 
@@ -223,26 +229,27 @@ identity.
    in the original capture.
 4. Accept frames containing 22 decoded bits.
 5. Split the frame into an 18-bit address and 4-bit command.
-6. Require address `0x15C03` when decoding this particular handset.
-7. Map the command using the captured command table.
-8. Collapse identical frames arriving at approximately 43 ms intervals into
-   one held-button event.
+6. Match the address to the learned handset.
+7. For `1000`, retain the terminal pulse: long suggests light on, short suggests
+   light off. Without it, report only the light command family.
+8. Group identical repeats by profile: about 43 ms for base commands and
+   52.6–52.7 ms for lights.
 
 ## Encoder Outline
 
-1. Select the 18-bit address. Use `0x15C03` for the currently paired handset.
+1. Select the 18-bit address learned during pairing.
 2. Append the four-bit command.
 3. Encode each bit with the measured short/long pulse pair and correct carrier
    polarity.
 4. Emit one 22-bit frame.
-5. Emit the approximately 609 µs terminal carrier pulse.
-6. Remain idle for approximately 21.86 ms, producing an approximately 43 ms
-   start-to-start cadence.
+5. Emit the command-specific terminal carrier pulse: approximately 609 µs for
+   base commands and light on, or approximately 308 µs for light off.
+6. Remain idle for the command-specific interval: approximately 21.86 ms for
+   base commands, 31.754 ms for light on, or 31.995 ms for light off.
 7. Repeat for the desired button-hold duration.
 
 ## Open Questions
 
-- Meaning of command bit `C3`.
 - Whether additional thermostat, timer, auxiliary burner, or pairing frames
   exist for the `Z19` configuration.
 - Which G6R H4T variants use this exact 22-bit profile without timing or

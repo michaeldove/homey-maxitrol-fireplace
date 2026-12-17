@@ -19,6 +19,30 @@
         "en": "Decrease the flame"
       },
       "duration": true
+    },
+    {
+      "id": "light_on",
+      "hint": {
+        "en": "Requires a compatible light and Enable fireplace light controls in Advanced settings."
+      },
+      "title": {
+        "en": "Turn the fireplace light on"
+      },
+      "titleFormatted": {
+        "en": "Turn the fireplace light on"
+      }
+    },
+    {
+      "id": "light_off",
+      "hint": {
+        "en": "Requires a compatible light and Enable fireplace light controls in Advanced settings."
+      },
+      "title": {
+        "en": "Turn the fireplace light off"
+      },
+      "titleFormatted": {
+        "en": "Turn the fireplace light off"
+      }
     }
   ]
 }

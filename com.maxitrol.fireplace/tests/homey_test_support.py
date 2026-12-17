@@ -13,6 +13,10 @@ TEST_PACKAGE = "_maxitrol_test_app"
 class StubApp:
     def __init__(self) -> None:
         self.logs: list[str] = []
+        self.errors: list[tuple[str, Exception]] = []
+
+    def error(self, message: str, error: Exception) -> None:
+        self.errors.append((message, error))
 
     async def on_init(self) -> None:
         return None
@@ -25,22 +29,38 @@ class StubDevice(StubApp):
     def __init__(self) -> None:
         super().__init__()
         self.data: dict[str, Any] = {}
+        self.settings: dict[str, Any] = {}
         self.capability_listeners: dict[str, Any] = {}
+        self.capabilities = {
+            "onoff",
+            "button.flame_up",
+            "button.flame_down",
+        }
+        self.added_capabilities: list[str] = []
 
     def get_data(self) -> dict[str, Any]:
         return self.data
 
+    def get_settings(self) -> dict[str, Any]:
+        return self.settings
+
     def register_capability_listener(self, capability: str, listener: Any) -> None:
         self.capability_listeners[capability] = listener
 
+    def has_capability(self, capability: str) -> bool:
+        return capability in self.capabilities
+
+    async def add_capability(self, capability: str) -> None:
+        self.capabilities.add(capability)
+        self.added_capabilities.append(capability)
+
+    async def remove_capability(self, capability: str) -> None:
+        self.capabilities.remove(capability)
+        self.capability_listeners.pop(capability, None)
+
 
 class StubDriver(StubApp):
-    def __init__(self) -> None:
-        super().__init__()
-        self.errors: list[tuple[str, Exception]] = []
-
-    def error(self, message: str, error: Exception) -> None:
-        self.errors.append((message, error))
+    pass
 
 
 class StubPairSession:

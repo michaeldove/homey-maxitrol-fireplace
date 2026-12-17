@@ -21,6 +21,8 @@ class FakeFlow:
         self.cards = {
             "flame_up": FakeFlowCard(),
             "flame_down": FakeFlowCard(),
+            "light_on": FakeFlowCard(),
+            "light_off": FakeFlowCard(),
         }
 
     def get_action_card(self, card_id: str) -> FakeFlowCard:
@@ -105,17 +107,25 @@ class DriverTests(unittest.IsolatedAsyncioTestCase):
         device = SimpleNamespace(
             increase_flame=AsyncMock(),
             decrease_flame=AsyncMock(),
+            turn_light_on=AsyncMock(),
+            turn_light_off=AsyncMock(),
         )
         await flow.cards["flame_up"].listener(
             {"device": device, "duration": 172}
         )
         await flow.cards["flame_down"].listener({"device": device})
+        await flow.cards["light_on"].listener({"device": device})
+        device.turn_light_on.assert_awaited_once_with()
+        device.turn_light_off.assert_not_awaited()
+        await flow.cards["light_off"].listener({"device": device})
 
         device.increase_flame.assert_awaited_once_with(duration_ms=172)
         device.decrease_flame.assert_awaited_once_with(duration_ms=None)
+        device.turn_light_on.assert_awaited_once_with()
+        device.turn_light_off.assert_awaited_once_with()
 
     async def test_pairing_requires_three_matching_addresses(self) -> None:
-        _, signal, session, _ = await self.make_pairing()
+        driver, signal, session, _ = await self.make_pairing()
         learn_remote = session.handlers["learn_remote"]
 
         task = asyncio.create_task(learn_remote({"source": "pair-view"}))
@@ -131,6 +141,8 @@ class DriverTests(unittest.IsolatedAsyncioTestCase):
 
         signal.emit(build_frame(address_b, Command.FLAME_DOWN))
         result = await asyncio.wait_for(task, timeout=1)
+        self.assertNotIn(f"{address_b:018b}", str(driver.logs))
+        self.assertNotIn(f"{address_b:05X}", str(driver.logs))
 
         self.assertEqual(
             result,

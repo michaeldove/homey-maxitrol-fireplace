@@ -1,0 +1,9 @@
+[
+  {
+    "id": "enable_light_controls",
+    "type": "checkbox",
+    "label": { "en": "Enable fireplace light controls" },
+    "hint": { "en": "Enable this if your remote can switch the fireplace light on and off separately from the burner." },
+    "value": false
+  }
+]

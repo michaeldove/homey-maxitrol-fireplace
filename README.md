@@ -2,7 +2,7 @@
 
 A community-developed Homey app for Maxitrol G6R H4T 433.92 MHz fireplace
 controls. It runs locally on Homey using the Python Homey Apps SDK and has been
-physically verified with a `G6R-H4T5-Z19` handset, `G6R-R4AU` receiver, and
+physically verified for power and flame control with a `G6R-H4T5-Z19` handset, `G6R-R4AU` receiver, and
 Homey Self-Hosted Server with a Homey Bridge.
 
 The app learns the unique 18-bit identity of the existing handset during
@@ -11,7 +11,17 @@ pairing, then uses that identity for every transmission. It provides:
 - Fireplace on and off control
 - Flame-up and flame-down device buttons
 - Flame-up and flame-down Flow actions with optional duration
+- Optional Light on and Light off buttons and Flow actions
 - Automatic handset-ID learning from the original remote
+
+## Optional fireplace light
+
+Light control is experimental and off by default. The signal profiles are
+based on `G6R-H4TV21-Z22` recordings, pending a physical test with this app.
+If your fireplace has a compatible independent light, select **Advanced
+settings → Enable fireplace light controls** on the device. No re-pairing
+is required. Disabling the setting removes the buttons and blocks light
+commands, including those in existing Flows.
 
 ## Compatibility
 
@@ -30,8 +40,9 @@ Community compatibility evidence: GitHub user
 [@tjoepatjoep](https://github.com/tjoepatjoep) reports that the app works with
 a `G6R-H4TV21-Z22` handset in
 [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1).
-The receiver model was not provided, and this configuration has not been
-independently capture-tested by the project.
+The receiver model was not provided. Light on/off captures from another
+`G6R-H4TV21-Z22` handset were subsequently analysed for
+[issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4).
 
 Other G6R H4T variants may share the protocol but are not yet claimed as
 verified. B6R/Symax/myfire systems, Wi-Fi controllers, 315 MHz and 868 MHz
