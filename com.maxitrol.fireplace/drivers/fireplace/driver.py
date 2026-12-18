@@ -36,6 +36,24 @@ class MaxitrolFireplaceDriver(HomeyDriver):
             await device.decrease_flame(duration_ms=duration)
 
         flame_down_card.register_run_listener(on_flame_down)
+
+        aux_on_card = self.homey.flow.get_action_card("aux_on")
+
+        async def on_aux_on(
+            card_arguments: dict[str, Any], **trigger_kwargs: Any
+        ) -> None:
+            await card_arguments["device"].set_secondary_burner(True)
+
+        aux_on_card.register_run_listener(on_aux_on)
+
+        aux_off_card = self.homey.flow.get_action_card("aux_off")
+
+        async def on_aux_off(
+            card_arguments: dict[str, Any], **trigger_kwargs: Any
+        ) -> None:
+            await card_arguments["device"].set_secondary_burner(False)
+
+        aux_off_card.register_run_listener(on_aux_off)
         self.log("Maxitrol G6R driver initialized")
 
     async def on_pair(self, session: PairSession) -> None:

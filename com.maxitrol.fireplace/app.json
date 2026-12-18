@@ -80,6 +80,38 @@
             "filter": "driver_id=fireplace"
           }
         ]
+      },
+      {
+        "id": "aux_on",
+        "title": {
+          "en": "Turn the secondary burner on"
+        },
+        "titleFormatted": {
+          "en": "Turn the secondary burner on"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=fireplace"
+          }
+        ]
+      },
+      {
+        "id": "aux_off",
+        "title": {
+          "en": "Turn the secondary burner off"
+        },
+        "titleFormatted": {
+          "en": "Turn the secondary burner off"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=fireplace"
+          }
+        ]
       }
     ]
   },
@@ -92,7 +124,9 @@
       "capabilities": [
         "onoff",
         "button.flame_up",
-        "button.flame_down"
+        "button.flame_down",
+        "button.aux_on",
+        "button.aux_off"
       ],
       "capabilitiesOptions": {
         "button.flame_up": {
@@ -103,6 +137,16 @@
         "button.flame_down": {
           "title": {
             "en": "Flame down"
+          }
+        },
+        "button.aux_on": {
+          "title": {
+            "en": "Secondary burner on"
+          }
+        },
+        "button.aux_off": {
+          "title": {
+            "en": "Secondary burner off"
           }
         }
       },
@@ -145,6 +189,27 @@
         "interval": 21860,
         "repetitions": 10,
         "sensitivity": 0.4,
+        "minimalLength": 22,
+        "maximalLength": 22
+      },
+      "maxitrol_g6r_h4t_433_aux": {
+        "carrier": 433920000,
+        "words": [
+          [
+            308,
+            624
+          ],
+          [
+            609,
+            323
+          ]
+        ],
+        "eof": [
+          308
+        ],
+        "interval": 21860,
+        "repetitions": 30,
+        "txOnly": true,
         "minimalLength": 22,
         "maximalLength": 22
       }

@@ -52,13 +52,16 @@ class ConcurrentSignal(FakeSignal):
 
 
 class FakeRF:
-    def __init__(self, signal: FakeSignal) -> None:
-        self.signal = signal
+    def __init__(self, signal: FakeSignal, aux_signal: FakeSignal) -> None:
+        self.signals = {
+            "maxitrol_g6r_h4t_433": signal,
+            "maxitrol_g6r_h4t_433_aux": aux_signal,
+        }
         self.requested_signal_ids: list[str] = []
 
     def get_signal_433(self, signal_id: str) -> FakeSignal:
         self.requested_signal_ids.append(signal_id)
-        return self.signal
+        return self.signals[signal_id]
 
 
 class DeviceTests(unittest.IsolatedAsyncioTestCase):
@@ -66,15 +69,19 @@ class DeviceTests(unittest.IsolatedAsyncioTestCase):
         self,
         address: int,
         signal: FakeSignal | None = None,
+        aux_signal: FakeSignal | None = None,
+        capabilities: list[str] | None = None,
     ) -> tuple[object, FakeSignal, object]:
         module = load_app_module(
             "drivers/fireplace/device.py",
             "drivers.fireplace.device",
         )
         selected_signal = signal or FakeSignal()
-        rf = FakeRF(selected_signal)
+        rf = FakeRF(selected_signal, aux_signal or FakeSignal())
         device = module.MaxitrolFireplaceDevice()
         device.data = {"address": address}
+        if capabilities is not None:
+            device.capabilities = list(capabilities)
         device.homey = SimpleNamespace(rf=rf)
 
         await device.on_init()
@@ -89,8 +96,15 @@ class DeviceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(device.handset_address, address)
         self.assertEqual(
             set(device.capability_listeners),
-            {"onoff", "button.flame_up", "button.flame_down"},
+            {
+                "onoff",
+                "button.flame_up",
+                "button.flame_down",
+                "button.aux_on",
+                "button.aux_off",
+            },
         )
+        self.assertEqual(device.added_capabilities, [])
         self.assertIn(f"0x{address:05X}", device.logs[-1])
 
     async def test_all_capabilities_transmit_the_learned_address(self) -> None:
@@ -140,3 +154,68 @@ class DeviceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(signal.maximum_active, 1)
         self.assertEqual(len(signal.tx_calls), 2)
+
+    async def test_aux_buttons_use_aux_signal_with_learned_address(self) -> None:
+        address = 0x2A5A5
+        aux_signal = FakeSignal()
+        device, signal, _ = await self.make_device(address, aux_signal=aux_signal)
+
+        await device.capability_listeners["button.aux_on"](True)
+        await device.capability_listeners["button.aux_off"](True)
+
+        self.assertEqual(signal.tx_calls, [])
+        self.assertEqual(
+            [call["payload"] for call in aux_signal.tx_calls],
+            [
+                build_frame(address, Command.AUX_ON),
+                build_frame(address, Command.AUX_OFF),
+            ],
+        )
+        self.assertEqual(
+            [call["repetitions"] for call in aux_signal.tx_calls],
+            [30, 30],
+        )
+        self.assertIs(aux_signal.tx_calls[0]["device"], device)
+
+    async def test_standard_commands_never_use_aux_signal(self) -> None:
+        aux_signal = FakeSignal()
+        device, signal, _ = await self.make_device(0x12345, aux_signal=aux_signal)
+
+        await device.capability_listeners["onoff"](True)
+        await device.capability_listeners["onoff"](False)
+        await device.increase_flame()
+        await device.decrease_flame()
+
+        self.assertEqual(aux_signal.tx_calls, [])
+        self.assertEqual(len(signal.tx_calls), 4)
+
+    async def test_existing_device_gains_aux_buttons_without_transmitting(
+        self,
+    ) -> None:
+        aux_signal = FakeSignal()
+        device, signal, _ = await self.make_device(
+            0x12345,
+            aux_signal=aux_signal,
+            capabilities=["onoff", "button.flame_up", "button.flame_down"],
+        )
+
+        self.assertEqual(
+            device.added_capabilities,
+            ["button.aux_on", "button.aux_off"],
+        )
+        self.assertIn("button.aux_on", device.capability_listeners)
+        self.assertEqual(signal.tx_calls, [])
+        self.assertEqual(aux_signal.tx_calls, [])
+
+    async def test_aux_and_standard_transmissions_are_serialized(self) -> None:
+        signal = ConcurrentSignal()
+        device, _, module = await self.make_device(
+            0x12345, signal, aux_signal=signal
+        )
+
+        await asyncio.gather(
+            device._transmit(module.Command.ON),
+            device.set_secondary_burner(True),
+        )
+
+        self.assertEqual(signal.maximum_active, 1)

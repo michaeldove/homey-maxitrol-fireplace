@@ -9,6 +9,7 @@ The app learns the 18-bit handset address during pairing and provides:
 - Fireplace ON and OFF through Homey's standard `onoff` capability.
 - Flame-up and flame-down device buttons.
 - Flame-up and flame-down Flow actions with optional duration.
+- Secondary burner (AUX) on and off as device buttons and Flow actions.
 - Automatic handset-ID learning from a valid remote transmission.
 
 Maxitrol supplies the G6R/GV60 control system as an OEM component, so a

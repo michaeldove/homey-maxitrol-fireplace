@@ -19,6 +19,24 @@
         "en": "Decrease the flame"
       },
       "duration": true
+    },
+    {
+      "id": "aux_on",
+      "title": {
+        "en": "Turn the secondary burner on"
+      },
+      "titleFormatted": {
+        "en": "Turn the secondary burner on"
+      }
+    },
+    {
+      "id": "aux_off",
+      "title": {
+        "en": "Turn the secondary burner off"
+      },
+      "titleFormatted": {
+        "en": "Turn the secondary burner off"
+      }
     }
   ]
 }

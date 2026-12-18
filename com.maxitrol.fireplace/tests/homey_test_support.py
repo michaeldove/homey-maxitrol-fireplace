@@ -26,9 +26,24 @@ class StubDevice(StubApp):
         super().__init__()
         self.data: dict[str, Any] = {}
         self.capability_listeners: dict[str, Any] = {}
+        self.capabilities: list[str] = [
+            "onoff",
+            "button.flame_up",
+            "button.flame_down",
+            "button.aux_on",
+            "button.aux_off",
+        ]
+        self.added_capabilities: list[str] = []
 
     def get_data(self) -> dict[str, Any]:
         return self.data
+
+    def has_capability(self, capability: str) -> bool:
+        return capability in self.capabilities
+
+    async def add_capability(self, capability: str) -> None:
+        self.capabilities.append(capability)
+        self.added_capabilities.append(capability)
 
     def register_capability_listener(self, capability: str, listener: Any) -> None:
         self.capability_listeners[capability] = listener

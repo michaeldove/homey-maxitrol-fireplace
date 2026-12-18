@@ -11,6 +11,7 @@ pairing, then uses that identity for every transmission. It provides:
 - Fireplace on and off control
 - Flame-up and flame-down device buttons
 - Flame-up and flame-down Flow actions with optional duration
+- Secondary burner (AUX) on and off as device buttons and Flow actions
 - Automatic handset-ID learning from the original remote
 
 ## Compatibility

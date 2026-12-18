@@ -21,6 +21,8 @@ class FakeFlow:
         self.cards = {
             "flame_up": FakeFlowCard(),
             "flame_down": FakeFlowCard(),
+            "aux_on": FakeFlowCard(),
+            "aux_off": FakeFlowCard(),
         }
 
     def get_action_card(self, card_id: str) -> FakeFlowCard:
@@ -113,6 +115,26 @@ class DriverTests(unittest.IsolatedAsyncioTestCase):
 
         device.increase_flame.assert_awaited_once_with(duration_ms=172)
         device.decrease_flame.assert_awaited_once_with(duration_ms=None)
+
+    async def test_aux_flow_actions_switch_secondary_burner(self) -> None:
+        module = load_app_module(
+            "drivers/fireplace/driver.py",
+            "drivers.fireplace.driver",
+        )
+        flow = FakeFlow()
+        driver = module.MaxitrolFireplaceDriver()
+        driver.homey = SimpleNamespace(flow=flow)
+
+        await driver.on_init()
+
+        device = SimpleNamespace(set_secondary_burner=AsyncMock())
+        await flow.cards["aux_on"].listener({"device": device})
+        await flow.cards["aux_off"].listener({"device": device})
+
+        self.assertEqual(
+            device.set_secondary_burner.await_args_list,
+            [((True,),), ((False,),)],
+        )
 
     async def test_pairing_requires_three_matching_addresses(self) -> None:
         _, signal, session, _ = await self.make_pairing()

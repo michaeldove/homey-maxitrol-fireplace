@@ -2,6 +2,7 @@ import unittest
 
 from maxitrol_g6r_h4t_protocol import (
     ADDRESS_BITS,
+    AUX_COMMANDS,
     FRAME_BITS,
     MAX_ADDRESS,
     Command,
@@ -37,6 +38,25 @@ class FrameTests(unittest.TestCase):
                     FRAME_BITS,
                 )
 
+    def test_aux_frames(self) -> None:
+        self.assertEqual(
+            frame_as_binary(HANDSET_ADDRESS, Command.AUX_ON),
+            "0101011100000000111001",
+        )
+        self.assertEqual(
+            frame_as_binary(HANDSET_ADDRESS, Command.AUX_OFF),
+            "0101011100000000111010",
+        )
+
+    def test_aux_masks_do_not_change_frame_parsing(self) -> None:
+        # AUX_ON shares ON's payload; only the transmit signal differs.
+        self.assertEqual(
+            parse_frame(build_frame(HANDSET_ADDRESS, Command.AUX_ON)),
+            (HANDSET_ADDRESS, Command.ON),
+        )
+        with self.assertRaises(ValueError):
+            parse_frame(build_frame(HANDSET_ADDRESS, Command.AUX_OFF))
+
     def test_address_bounds(self) -> None:
         self.assertEqual(len(address_bits(0)), ADDRESS_BITS)
         self.assertEqual(len(address_bits(MAX_ADDRESS)), ADDRESS_BITS)
@@ -70,7 +90,7 @@ class FrameTests(unittest.TestCase):
 
     def test_parse_round_trip_with_another_handset(self) -> None:
         address = 0x2A5A5
-        for command in Command:
+        for command in set(Command) - AUX_COMMANDS:
             with self.subTest(command=command):
                 self.assertEqual(
                     parse_frame(build_frame(address, command)),

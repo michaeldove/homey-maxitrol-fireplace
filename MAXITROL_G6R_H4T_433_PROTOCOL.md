@@ -194,6 +194,39 @@ The fireplace receiver and valve must remain responsible for ignition proving,
 flame supervision, and shutdown safety. A radio implementation must not bypass
 those controls.
 
+## Secondary Burner (AUX)
+
+Fireplaces with a secondary burner (AUX solenoid) switch it from the handset.
+The GV60 manual describes this as SET + large flame for AUX ON and SET + small
+flame for AUX OFF. These frames were captured passively from a `G6R-H4T2`
+handset on another installation:
+
+| Action | Command | Terminal pulse | Frames captured |
+|---|---|---|---:|
+| Ignition / ON (reference) | `1001` | ~609 µs (median 608.5) | 8 |
+| Flame down (reference) | `1110` | ~609 µs (median 613) | 88 |
+| AUX ON / broad flame | `1001` | ~308 µs (median 308) | 85 |
+| AUX OFF / narrow flame | `1010` | ~308 µs (median 308, max 320) | 120 |
+
+The 22-bit payload timings match this document's profile. AUX frames differ
+from the other commands only in the terminal carrier pulse: short (~308 µs)
+instead of long (~609 µs). AUX ON therefore carries the same payload as
+ignition, and only the terminal pulse tells the receiver which is meant.
+
+The Homey app uses a separate transmit-only signal,
+`maxitrol_g6r_h4t_433_aux`, with the same words and interval and
+`eof = [308]`. AUX commands default to 30 repetitions (about 1.3 s).
+
+Physical verification so far: the same AUX commands, 30 repetitions and a
+short terminal pulse switched the secondary burner on and off on the
+`G6R-H4T2` installation (19 November 2026), sent from Homey with the community
+EmberRF app. That app
+uses slightly different, Broadlink-derived pulse lengths (361/690 µs). The
+308/609 µs parameterization in this app has passed unit tests only and still
+needs a physical test.
+
+`C3` stays `1` in every AUX frame, so the AUX function does not explain `C3`.
+
 ## Pairing
 
 The receiver is already paired with address `0x15C03`, so replaying frames with
@@ -242,7 +275,7 @@ identity.
 ## Open Questions
 
 - Meaning of command bit `C3`.
-- Whether additional thermostat, timer, auxiliary burner, or pairing frames
+- Whether additional thermostat, timer, or pairing frames
   exist for the `Z19` configuration.
 - Which G6R H4T variants use this exact 22-bit profile without timing or
   command differences.

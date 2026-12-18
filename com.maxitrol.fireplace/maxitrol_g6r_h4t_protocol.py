@@ -17,6 +17,8 @@ class Command(str, Enum):
     OFF = "off"
     FLAME_UP = "flame_up"
     FLAME_DOWN = "flame_down"
+    AUX_ON = "aux_on"
+    AUX_OFF = "aux_off"
 
 
 COMMAND_MASKS: dict[Command, tuple[int, int, int, int]] = {
@@ -24,8 +26,17 @@ COMMAND_MASKS: dict[Command, tuple[int, int, int, int]] = {
     Command.OFF: (1, 0, 1, 1),
     Command.FLAME_UP: (1, 1, 0, 1),
     Command.FLAME_DOWN: (1, 1, 1, 0),
+    # Secondary burner (AUX) frames are told apart from the main commands by a
+    # short terminal pulse, not by the payload: AUX_ON shares ON's mask.
+    Command.AUX_ON: (1, 0, 0, 1),
+    Command.AUX_OFF: (1, 0, 1, 0),
 }
-COMMANDS_BY_MASK = {mask: command for command, mask in COMMAND_MASKS.items()}
+AUX_COMMANDS = frozenset({Command.AUX_ON, Command.AUX_OFF})
+COMMANDS_BY_MASK = {
+    mask: command
+    for command, mask in COMMAND_MASKS.items()
+    if command not in AUX_COMMANDS
+}
 
 
 def address_bits(address: int) -> list[int]:

@@ -6,7 +6,9 @@
   "capabilities": [
     "onoff",
     "button.flame_up",
-    "button.flame_down"
+    "button.flame_down",
+    "button.aux_on",
+    "button.aux_off"
   ],
   "capabilitiesOptions": {
     "button.flame_up": {
@@ -17,6 +19,16 @@
     "button.flame_down": {
       "title": {
         "en": "Flame down"
+      }
+    },
+    "button.aux_on": {
+      "title": {
+        "en": "Secondary burner on"
+      }
+    },
+    "button.aux_off": {
+      "title": {
+        "en": "Secondary burner off"
       }
     }
   },
