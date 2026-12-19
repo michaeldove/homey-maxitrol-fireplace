@@ -6,6 +6,6 @@
     "en": "Document community-verified compatibility with the G6R-H4TV21-Z22 handset."
   },
   "0.2.0": {
-    "en": "Add Light on and Light off buttons and Flow actions for compatible fireplaces. Enable fireplace light controls in Advanced settings. No re-pairing required."
+    "en": "Added optional fireplace light controls with dedicated Light On and Light Off buttons and Flow actions for compatible fireplaces. Enable them in Advanced settings without re-pairing. Clarified Homey hardware compatibility requirements."
   }
 }
