@@ -16,12 +16,15 @@ pairing, then uses that identity for every transmission. It provides:
 
 ## Optional fireplace light
 
-Light control is experimental and off by default. The signal profiles are
-based on `G6R-H4TV21-Z22` recordings, pending a physical test with this app.
-If your fireplace has a compatible independent light, select **Advanced
+Light control is off by default. If your fireplace has a compatible
+independent light, select **Advanced
 settings → Enable fireplace light controls** on the device. No re-pairing
 is required. Disabling the setting removes the buttons and blocks light
 commands, including those in existing Flows.
+
+An [RTL-SDR test](MAXITROL_G6R_H4T_433_PROTOCOL.md#homey-light-rf-verification)
+confirmed that Homey sends the learned handset ID and distinct final pulses
+for Light On and Light Off. Operation of a physical light remains untested.
 
 ## Compatibility
 

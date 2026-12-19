@@ -45,7 +45,7 @@ receiver model labels rather than the fireplace badge.
 
 | Tier | Models or systems | Status |
 |---|---|---|
-| Verified | `G6R-H4T5-Z19` with `G6R-R4AU` | Captured and tested with Homey and RTL-SDR |
+| Verified | `G6R-H4T5-Z19` with `G6R-R4AU` | Power and flame commands captured and tested with Homey and RTL-SDR |
 | Community verified | `G6R-H4TV21-Z22` (receiver not provided) | Base operation reported working by GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1); light on/off captures supplied by [@ramr0m](https://github.com/ramr0m) in [issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4) and analysed by this project |
 | Strong candidates | `G6R-H4T5-*`, `G6R-H4TB`, `G6R-H4T`, `G6R-H4T21-Z22` | Grouped in the same RF family by existing integrations; not tested here |
 | Related variants | `G6R-H4T1`, `G6R-H4TD`, `G6R-H4T16`, `G6R-H3T1`, `G6R-H4S` | May use another G6R protocol subtype; unsupported until captured |
@@ -119,8 +119,27 @@ transmit-only profiles. Another interpretation is a 23rd bit whose low
 period merges with the idle gap: 18 address bits and a five-bit command
 (`10001` for light on, `10000` for light off). The recordings alone cannot
 resolve this distinction. Both interpretations describe the same waveform.
-The counts are repeated frames, not independent tests. Homey light output
-and receiver acceptance have not been verified on hardware.
+The counts are repeated frames, not independent button presses.
+
+### Homey light RF verification
+
+With the fireplace receiver powered off, an RTL-SDR tuned to 433.92 MHz
+at 250 kS/s recorded one Homey device-button press per action. Each press
+produced 10 frames. All 20 decoded to the paired handset's 18-bit address
+followed by `1000`. The address was checked against Homey's pairing data,
+not the address in the issue #4 handset recordings.
+
+| Homey action | Terminal pulse (median and range) | Median frame duration | Median idle gap | Median start-to-start cadence |
+|---|---:|---:|---:|---:|
+| Light on | 624 µs (612–632 µs) | 21.128 ms | 31.744 ms | 52.872 ms |
+| Light off | 320 µs (312–332 µs) | 20.824 ms | 31.984 ms | 52.808 ms |
+
+The terminal pulse ranges did not overlap. Homey reproduced the handset's
+long pulse for on and short pulse for off. Its median repeat intervals were
+about 0.32% and 0.39% longer, respectively, than the handset medians above.
+These are measured timings, not new encoder settings. The test verifies RF
+output only; it does not establish that a light-equipped receiver acts on
+either command.
 
 ## Frame Format
 
@@ -193,8 +212,8 @@ not as evidence that three buttons were pressed.
 
 ## Repetition and Button Behaviour
 
-Base commands repeat about every 43 ms. The light recordings repeat every
-52.6–52.7 ms; this difference may also reflect the handset model.
+Base commands repeat about every 43 ms. Light commands repeat every
+52.6–52.7 ms on the recorded handset and 52.8–52.9 ms on Homey.
 
 Recommended emulation:
 
@@ -233,7 +252,7 @@ mode. Light controls are opt-in and use the same address without re-pairing.
 7. For `1000`, retain the terminal pulse: long suggests light on, short suggests
    light off. Without it, report only the light command family.
 8. Group identical repeats by profile: about 43 ms for base commands and
-   52.6–52.7 ms for lights.
+   about 53 ms for lights.
 
 ## Encoder Outline
 

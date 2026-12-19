@@ -164,13 +164,17 @@ change its existing pairing.
 
 ## Optional light controls
 
-Light control is experimental, based on handset recordings rather than a
-physical test of this app with a light-equipped receiver. It defaults to off
-for new and existing devices. For compatible fireplaces, turn on **Enable
+Light control defaults to off for new and existing devices. For fireplaces
+with a compatible independent light, turn on **Enable
 fireplace light controls** in the device's **Advanced settings**. This adds
 two buttons without re-pairing. Flow cards may be listed even when disabled;
 the device rejects light transmissions unless the option is enabled and both
 profiles are ready. Disabling the setting removes the buttons.
+
+An [RTL-SDR capture](../MAXITROL_G6R_H4T_433_PROTOCOL.md#homey-light-rf-verification)
+confirmed 10 frames per button press with the learned address and `1000` mask.
+The median terminal pulse was 624 µs for Light On and 320 µs for Light Off.
+The receiver was powered off, so the test did not verify physical light operation.
 
 ## First RF test
 

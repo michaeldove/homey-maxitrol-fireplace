@@ -69,7 +69,12 @@ user [@ramr0m](https://github.com/ramr0m) in
 [issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4).
 Analysis found 141 and 154 clean repeated frames respectively. Both use the
 same 18-bit address and `1000` command mask, with different terminal pulses.
-These experimental profiles have not yet been physically verified with this app.
+
+An [RTL-SDR test](MAXITROL_G6R_H4T_433_PROTOCOL.md#homey-light-rf-verification)
+captured one Homey button press per light action. All 10 frames per action
+used the learned address and `1000` mask. The median terminal pulses were
+624 µs for Light On and 320 µs for Light Off. The fireplace receiver was
+off, so physical operation of the light remains unverified.
 
 Other G6R H4T variants may share this protocol, but they are not yet claimed as
 verified. B6R/Symax/myfire systems, Wi-Fi controllers, 315 MHz and 868 MHz
