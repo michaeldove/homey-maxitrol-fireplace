@@ -26,7 +26,10 @@ Power and flame commands have been physically tested with:
 - An RTL-SDR receiver used to compare Homey transmissions with the original
   handset
 
-Homey Pro installations require Homey hardware that provides a 433 MHz radio.
+The app requires Homey software 13.0.0 or later. Homey Pro (Early 2023
+or later) needs 433 MHz support. Homey Pro mini and Homey Self-Hosted
+Server require a Homey Bridge for 433 MHz. Homey Pro (2016–2019), including
+Early 2019, cannot run Python apps, even with a 433 MHz radio.
 
 ## Pairing and handset identity
 

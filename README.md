@@ -37,7 +37,13 @@ model labels rather than the brand shown on the fireplace.
 | Handset | `G6R-H4T5-Z19` |
 | Receiver | `G6R-R4AU` |
 | Radio | 433.92 MHz |
-| Homey | Homey Self-Hosted Server 13.0.0+ with Homey Bridge (verified), or Homey Pro 13.0.0+ with 433 MHz radio hardware |
+| Homey software | 13.0.0 or later |
+| Built-in 433 MHz | Homey Pro (Early 2023 or later) with 433 MHz support |
+| Requires Homey Bridge for 433 MHz | Homey Pro mini or Homey Self-Hosted Server |
+
+Homey Pro (2016–2019), including Early 2019, cannot run this app.
+[Homey’s Python runtime is unavailable on these models](https://github.com/athombv/node-homey/blob/master/lib/AppPython.js#L42-L46),
+even if they have a 433 MHz radio.
 
 Community compatibility evidence: GitHub user
 [@tjoepatjoep](https://github.com/tjoepatjoep) reports that the app works with
