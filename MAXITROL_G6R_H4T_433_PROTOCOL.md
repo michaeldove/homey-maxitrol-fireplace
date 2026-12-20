@@ -46,7 +46,7 @@ receiver model labels rather than the fireplace badge.
 | Tier | Models or systems | Status |
 |---|---|---|
 | Verified | `G6R-H4T5-Z19` with `G6R-R4AU` | Power and flame commands captured and tested with Homey and RTL-SDR |
-| Community verified | `G6R-H4TV21-Z22` (receiver not provided) | Base operation reported working by GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1); light on/off captures supplied by [@ramr0m](https://github.com/ramr0m) in [issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4) and analysed by this project |
+| Community verified | `G6R-H4TV21-Z22` (receiver not provided) | [@tjoepatjoep](https://github.com/tjoepatjoep) confirmed base operation in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1). [@ramr0m](https://github.com/ramr0m) supplied the light captures and [confirmed light control in v0.2.0](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4#issuecomment-7869917562). |
 | Strong candidates | `G6R-H4T5-*`, `G6R-H4TB`, `G6R-H4T`, `G6R-H4T21-Z22` | Grouped in the same RF family by existing integrations; not tested here |
 | Related variants | `G6R-H4T1`, `G6R-H4TD`, `G6R-H4T16`, `G6R-H3T1`, `G6R-H4S` | May use another G6R protocol subtype; unsupported until captured |
 | Excluded | B6R/Symax/myfire bidirectional systems; 315 MHz or 868 MHz handsets | Different generation, directionality, or carrier frequency |
@@ -137,9 +137,16 @@ not the address in the issue #4 handset recordings.
 The terminal pulse ranges did not overlap. Homey reproduced the handset's
 long pulse for on and short pulse for off. Its median repeat intervals were
 about 0.32% and 0.39% longer, respectively, than the handset medians above.
-These are measured timings, not new encoder settings. The test verifies RF
-output only; it does not establish that a light-equipped receiver acts on
-either command.
+These are measured timings, not new encoder settings. The SDR test verified
+RF output only.
+
+### Community light test
+
+In a separate [test on a fireplace](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4#issuecomment-7869917562),
+@ramr0m confirmed that the v0.2.0 Test build's configuration, separate
+Light On and Light Off buttons and Flow cards worked as expected. The
+handset was a `G6R-H4TV21-Z22`. The receiver model was not reported, so
+this result applies to that setup, not to all G6R receivers.
 
 ## Frame Format
 

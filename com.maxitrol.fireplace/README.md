@@ -38,7 +38,7 @@ even if they have a 433 MHz radio.
 
 | Handset | Receiver | Evidence |
 |---|---|---|
-| `G6R-H4TV21-Z22` | Not provided | Base operation reported working by GitHub user [@tjoepatjoep](https://github.com/tjoepatjoep) in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1); independent light on/off captures supplied by [@ramr0m](https://github.com/ramr0m) in [issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4) |
+| `G6R-H4TV21-Z22` | Not provided | [@tjoepatjoep](https://github.com/tjoepatjoep) confirmed base operation in [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1). [@ramr0m](https://github.com/ramr0m) confirmed the light setting, separate buttons and Flow cards in [issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4#issuecomment-7869917562). |
 
 ### Protocol-family candidates
 
@@ -180,7 +180,8 @@ profiles are ready. Disabling the setting removes the buttons.
 An [RTL-SDR capture](../MAXITROL_G6R_H4T_433_PROTOCOL.md#homey-light-rf-verification)
 confirmed 10 frames per button press with the learned address and `1000` mask.
 The median terminal pulse was 624 µs for Light On and 320 µs for Light Off.
-The receiver was powered off, so the test did not verify physical light operation.
+The receiver was off during the RF test. Separately, @ramr0m tested both
+light actions on a fireplace using the v0.2.0 Test build.
 
 ## First RF test
 

@@ -77,7 +77,11 @@ An [RTL-SDR test](MAXITROL_G6R_H4T_433_PROTOCOL.md#homey-light-rf-verification)
 captured one Homey button press per light action. All 10 frames per action
 used the learned address and `1000` mask. The median terminal pulses were
 624 µs for Light On and 320 µs for Light Off. The fireplace receiver was
-off, so physical operation of the light remains unverified.
+off during this RF test.
+
+Separately, @ramr0m [tested v0.2.0 on their fireplace](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4#issuecomment-7869917562)
+and confirmed that the configuration, separate light buttons and Flow cards
+worked as expected. The receiver model was not reported.
 
 Other G6R H4T variants may share this protocol, but they are not yet claimed as
 verified. B6R/Symax/myfire systems, Wi-Fi controllers, 315 MHz and 868 MHz

@@ -24,7 +24,9 @@ commands, including those in existing Flows.
 
 An [RTL-SDR test](MAXITROL_G6R_H4T_433_PROTOCOL.md#homey-light-rf-verification)
 confirmed that Homey sends the learned handset ID and distinct final pulses
-for Light On and Light Off. Operation of a physical light remains untested.
+for Light On and Light Off. [@ramr0m](https://github.com/ramr0m)
+[tested v0.2.0 on a fireplace with a `G6R-H4TV21-Z22` handset](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4#issuecomment-7869917562)
+and confirmed that the setting, separate light buttons and Flow cards work.
 
 ## Compatibility
 
@@ -49,9 +51,7 @@ Community compatibility evidence: GitHub user
 [@tjoepatjoep](https://github.com/tjoepatjoep) reports that the app works with
 a `G6R-H4TV21-Z22` handset in
 [issue #1](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/1).
-The receiver model was not provided. Light on/off captures from another
-`G6R-H4TV21-Z22` handset were subsequently analysed for
-[issue #4](https://github.com/michaeldove/homey-maxitrol-fireplace/issues/4).
+Neither community report identified the receiver model.
 
 Other G6R H4T variants may share the protocol but are not yet claimed as
 verified. B6R/Symax/myfire systems, Wi-Fi controllers, 315 MHz and 868 MHz
